@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Notas - Atendimento</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📝</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .controls {
+            padding: 25px 30px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: calc(100vh - 250px);
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 2px solid #e9ecef;
+        }
+
+        .sidebar h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .group-list {
+            list-style: none;
+        }
+
+        .group-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 2px solid transparent;
+        }
+
+        .group-item:hover {
+            background: #e9ecef;
+        }
+
+        .group-item.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .group-item .count {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .notes-area {
+            padding: 30px;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .note-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .note-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .note-group-tag {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .note-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .note-btn:hover {
+            background: #f8f9fa;
+        }
+
+        .copy-btn:hover {
+            color: #28a745;
+        }
+
+        .edit-btn:hover {
+            color: #ffc107;
+        }
+
+        .delete-btn:hover {
+            color: #dc3545;
+        }
+
+        .note-content {
+            color: #495057;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #495057;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 200px;
+            resize: vertical;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .favorite-btn {
+            color: #ffc107;
+        }
+
+        .favorite-btn.active {
+            color: #ff9800;
+            filter: drop-shadow(0 0 3px #ffc107);
+        }
+
+        .note-card.favorite {
+            border-color: #ffc107;
+            background: linear-gradient(135deg, #fff9e6 0%, #ffffff 100%);
+        }
+
+        .stats-bar {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-item strong {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .quick-actions {
+            background: #fff3cd;
+            padding: 15px 30px;
+            border-bottom: 2px solid #ffc107;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .quick-actions strong {
+            color: #856404;
+            margin-right: 10px;
+        }
+
+        .kbd {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 5px;
+            padding: 3px 8px;
+            font-family: monospace;
+            font-size: 0.9em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .history-panel {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 20px rgba(0, 0, 0, 0.2);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .history-panel.active {
+            transform: translateX(0);
+        }
+
+        .history-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            background: #e9ecef;
+            transform: translateX(-5px);
+        }
+
+        .history-item small {
+            color: #6c757d;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .history-item-content {
+            color: #495057;
+            font-size: 0.9em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .close-history {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5em;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        .badge-new {
+            background: #28a745;
+            color: white;
+        }
+
+        .badge-hot {
+            background: #dc3545;
+            color: white;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                border-right: none;
+                border-bottom: 2px solid #e9ecef;
+            }
+
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Gerenciador de Notas</h1>
+            <p>Organize suas notas de atendimento de forma prática e eficiente</p>
+        </div>
+
+        <div class="quick-actions">
+            <strong>⚡ Atalhos:</strong>
+            <span><kbd>Ctrl</kbd> + <kbd>N</kbd> Nova nota</span>
+            <span><kbd>Ctrl</kbd> + <kbd>F</kbd> Buscar</span>
+            <span><kbd>Ctrl</kbd> + <kbd>H</kbd> Histórico</span>
+            <span><kbd>Esc</kbd> Fechar modal</span>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span>📊 Total de notas:</span>
+                <strong id="totalNotes">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>⭐ Favoritas:</span>
+                <strong id="favoriteCount">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>📋 Copiadas hoje:</span>
+                <strong id="copiedToday">0</strong>
+            </div>
+            <div class="stat-item">
+                <span>🔥 Mais usada:</span>
+                <strong id="mostUsed">-</strong>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="🔍 Buscar notas...">
+            </div>
+            <button class="btn btn-success" onclick="openAddNoteModal()">
+                ➕ Nova Nota
+            </button>
+            <button class="btn btn-primary" onclick="openAddGroupModal()">
+                📁 Novo Grupo
+            </button>
+            <button class="btn btn-secondary" onclick="toggleHistory()">
+                🕒 Histórico
+            </button>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <h3>Grupos</h3>
+                <ul class="group-list" id="groupList"></ul>
+            </div>
+
+            <div class="notes-area">
+                <div class="notes-grid" id="notesGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Nova Nota -->
+    <div class="modal" id="noteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nova Nota</h2>
+            </div>
+            <form id="noteForm">
+                <div class="form-group">
+                    <label for="noteGroup">Grupo:</label>
+                    <select id="noteGroup" required>
+                        <option value="">Selecione um grupo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="noteContent">Conteúdo:</label>
+                    <textarea id="noteContent" required placeholder="Digite o conteúdo da nota..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Novo Grupo -->
+    <div class="modal" id="groupModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Novo Grupo</h2>
+            </div>
+            <form id="groupForm">
+                <div class="form-group">
+                    <label for="groupName">Nome do Grupo:</label>
+                    <input type="text" id="groupName" required placeholder="Ex: Saudações, Troubleshooting...">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Criar Grupo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="history-panel" id="historyPanel">
+        <div class="history-header">
+            <h3>🕒 Histórico de Cópias</h3>
+            <button class="close-history" onclick="toggleHistory()">✕</button>
+        </div>
+        <div class="history-content" id="historyContent">
+            <p style="text-align: center; color: #6c757d;">Nenhuma nota copiada ainda</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // Dados iniciais
+        let notes = [
+            {
+                id: 1,
+                group: "Pausas e Retomadas",
+                content: "Entendo que você não pode continuar com o atendimento agora, sem problemas! Vamos manter seu atendimento ativo. Basta nos enviar um \"Olá\" 👋🏻 e reabriremos seu atendimento imediatamente.",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 2,
+                group: "Troubleshooting - Sinal",
+                content: "Consegui acessar o equipamento, e já atualizei seu sinal. Terá uma breve queda geral, se possível, retira também o aparelho de internet da tomada por 20 segundos, e liga novamente, somente para aplicar totalmente a nova atualização\nAssim que ligar, me informa, que estarei monitorando seu sinal.",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 3,
+                group: "Troubleshooting - Diagnóstico",
+                content: "Estou vendo aqui que seu equipamento está apresentando 'LOS', que significa perda de sinal óptico. Isso indica que a conexão entre nosso equipamento externo e seu modem foi interrompida.",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 4,
+                group: "Solicitações",
+                content: "Poderia me encaminhar algumas fotos dos seus equipamentos por gentileza, da parte das luzes, e também do cabeamento atrás, por favor.",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 5,
+                group: "Confirmações",
+                content: "Perfeito, que bom que deu certo! Além dessa questão, há algo mais que eu possa lhe ajudar no momento?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 6,
+                group: "Encerramentos",
+                content: "Edvaldo, como ficou tudo certo com sua conexão, estarei encerrando seu atendimento por aqui, porem, qualquer dúvida ou problema é só nos chamar, estarei à disposição!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 7,
+                group: "Troubleshooting - Sinal",
+                content: "Estou aplicando uma atualização em seu sinal, terá uma breve queda",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 8,
+                group: "Solicitações",
+                content: "Pode testar assim que voltar a conexão por gentileza",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 9,
+                group: "Encerramentos",
+                content: "Agradeço pelo seu contato! 😊\nEstarei encerrando nosso atendimento por agora, mas fico à disposição sempre que precisar.\nDesejo a você uma excelente noite e um ótimo final de semana!\nCaso tenha um tempinho, sua avaliação sobre meu atendimento será muito bem-vinda — ela nos ajuda a melhorar cada vez mais.\nAté logo! 👋",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 10,
+                group: "Encerramentos",
+                content: "Agradeço pelo seu contato! 😊\nEstarei encerrando nosso atendimento por agora, mas fico à disposição sempre que precisar.\nDesejo a você uma excelente noite! Caso tenha um tempinho, sua avaliação sobre meu atendimento será muito bem-vinda — ela nos ajuda a melhorar cada vez mais.\nAté logo! 👋",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 11,
+                group: "Relatos",
+                content: "Pamela Alves 13/11\nCliente entrou em contato com lentidão em jogos online.\nAcessado equipamento do cliente, retirado DNS, verificado MTU e redes WI-fi tudo padrão.\nReiniciado internamento, pedido para cliente testar, monitorado por mais ou menos 15 minutos, realizados teste de ping para o google, sem percas de pacotes.",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 12,
+                group: "Saudações - Inicial",
+                content: "Olá! Seja muito bem-vindo(a)! 😊\nMeu nome é [SEU NOME] e será um prazer ajudá-lo(a) hoje.\nPara que eu possa te auxiliar da melhor forma, poderia me informar o que está acontecendo?",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 13,
+                group: "Saudações - Inicial",
+                content: "Oi! Tudo bem? 👋\nSou [SEU NOME] e estou aqui para resolver seu problema.\nMe conta o que está acontecendo com sua conexão?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 14,
+                group: "Coleta de Dados",
+                content: "Perfeito! Para agilizar seu atendimento, preciso de algumas informações:\n\n📍 Qual é o endereço da instalação?\n📞 Qual o número de telefone cadastrado?\n🆔 CPF ou CNPJ do titular?",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 15,
+                group: "Coleta de Dados",
+                content: "Entendi a situação! Vou verificar aqui no sistema.\nPoderia me confirmar seu CPF para localizar o cadastro?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 16,
+                group: "Empatia",
+                content: "Compreendo perfeitamente sua situação e sei o quanto é frustrante ficar sem internet. 😔\nVou fazer o possível para resolver isso rapidamente!",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 17,
+                group: "Empatia",
+                content: "Entendo sua preocupação! Fique tranquilo(a) que vou analisar com atenção e encontrar a melhor solução para você. 💪",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 18,
+                group: "Empatia",
+                content: "Sei que depende da internet para trabalhar/estudar. Vou priorizar seu caso e resolver o mais rápido possível! ⚡",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 19,
+                group: "Troubleshooting - Wi-Fi",
+                content: "Vamos verificar o Wi-Fi primeiro:\n\n1️⃣ Quantos risquinhos aparecem no Wi-Fi do seu celular/computador?\n2️⃣ Outros dispositivos conectam normalmente?\n3️⃣ O sinal fica oscilando ou está sempre fraco?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 20,
+                group: "Troubleshooting - Wi-Fi",
+                content: "Para melhorar seu Wi-Fi, vamos fazer alguns ajustes:\n\n📶 Vou otimizar o canal da rede\n🔧 Ajustar a potência do sinal\n📡 Verificar interferências\n\nVai ter uma breve queda de conexão, ok?",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 21,
+                group: "Troubleshooting - Velocidade",
+                content: "Vamos fazer um teste de velocidade para diagnóstico:\n\n🌐 Acesse: www.speedtest.net\n📱 Faça o teste conectado no cabo (se possível)\n📊 Me envie o resultado (download/upload/ping)\n\nIsso vai me ajudar a identificar o problema!",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 22,
+                group: "Troubleshooting - Velocidade",
+                content: "Verifiquei aqui e sua velocidade está abaixo do esperado. 📉\nVou aplicar uma otimização no seu sinal e fazer alguns ajustes.\nEm instantes você terá uma melhora significativa!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 23,
+                group: "Troubleshooting - Reiniciar",
+                content: "Vamos fazer um procedimento simples mas muito eficaz:\n\n1️⃣ Retire o cabo de energia do modem\n2️⃣ Aguarde 30 segundos\n3️⃣ Conecte novamente\n4️⃣ Aguarde 2-3 minutos até todas as luzes estabilizarem\n\nMe avise quando terminar! ⏱️",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 24,
+                group: "Troubleshooting - Luzes",
+                content: "Vamos verificar as luzes do equipamento:\n\n💡 PON/LOS - está acesa ou apagada?\n💡 POWER - acesa?\n💡 INTERNET - piscando ou fixa?\n\nPode tirar uma foto e me enviar? Isso facilita muito o diagnóstico!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 25,
+                group: "Troubleshooting - Diagnóstico",
+                content: "Vou acessar seu equipamento remotamente para fazer um diagnóstico completo. 🔍\nLevará apenas alguns instantes...",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 26,
+                group: "Troubleshooting - Cabo",
+                content: "Pelo que estou vendo, pode ser problema no cabo de fibra ótica.\n\nPor favor, verifique:\n🔌 O cabo está bem conectado?\n⚠️ Tem alguma dobra acentuada?\n✂️ O cabo está danificado ou cortado?\n\nEnvie fotos se possível!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 27,
+                group: "Agendamento - Técnico",
+                content: "Identifiquei que será necessário o atendimento de um técnico no local. 👨‍🔧\n\nTenho as seguintes opções de horário:\n📅 [DATA] - Manhã (8h às 12h)\n📅 [DATA] - Tarde (13h às 18h)\n\nQual período é melhor para você?",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 28,
+                group: "Agendamento - Técnico",
+                content: "Perfeito! Sua visita técnica está agendada:\n\n📅 Data: [DATA]\n🕐 Período: [HORÁRIO]\n📍 Local: [ENDEREÇO]\n\nO técnico entrará em contato 30 minutos antes de chegar.\nProtocolo de atendimento: [PROTOCOLO]",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 29,
+                group: "Solicitações",
+                content: "Só mais um momento que estou finalizando os ajustes aqui no sistema... ⏳",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 30,
+                group: "Solicitações",
+                content: "Poderia testar agora e me informar como está a conexão? 🔍\nEnquanto isso vou monitorar seu sinal aqui.",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 31,
+                group: "Orientações - Senha Wi-Fi",
+                content: "Para alterar a senha do Wi-Fi:\n\n1️⃣ Acesse: 192.168.1.1 no navegador\n2️⃣ Login: admin / Senha: admin (ou a que está na etiqueta)\n3️⃣ Vá em Wireless/Wi-Fi\n4️⃣ Altere a senha (mínimo 8 caracteres)\n5️⃣ Clique em Salvar\n\nQuer que eu altere remotamente para você?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 32,
+                group: "Orientações - Nome Wi-Fi",
+                content: "Posso alterar o nome da sua rede Wi-Fi remotamente! 📶\n\nQual nome você gostaria de colocar?\n(Evite caracteres especiais e acentos)",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 33,
+                group: "Orientações - Posicionamento",
+                content: "Dicas para melhorar seu Wi-Fi:\n\n✅ Coloque o modem em local alto e centralizado\n❌ Evite armários fechados ou atrás de móveis\n❌ Mantenha longe de microondas e telefones sem fio\n🌡️ Local ventilado (equipamento não pode esquentar muito)\n📱 Para melhor sinal, mantenha em local aberto",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 34,
+                group: "Confirmações",
+                content: "Que ótimo! Fico muito feliz que conseguimos resolver! 🎉\nEstá tudo funcionando perfeitamente agora?",
+                favorite: true,
+                useCount: 0
+            },
+            {
+                id: 35,
+                group: "Confirmações",
+                content: "Excelente! A conexão está estabilizada agora! ✅\nPrecisa de mais alguma coisa?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 36,
+                group: "Escalação",
+                content: "Entendo a situação. Vou escalar seu caso para o setor técnico avançado para uma análise mais detalhada.\n\nSeu protocolo é: [PROTOCOLO]\nVocê receberá retorno em até 24 horas.\n\nPeço desculpas pelo transtorno! 🙏",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 37,
+                group: "Financeiro - Fatura",
+                content: "Vou verificar sua fatura aqui no sistema... 📄\n\nEnquanto busco, você prefere receber por:\n📧 E-mail\n📱 WhatsApp\n💻 Link para download",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 38,
+                group: "Financeiro - Boleto",
+                content: "Localizei sua fatura!\n\n💰 Valor: R$ [VALOR]\n📅 Vencimento: [DATA]\n🏦 Código de barras: [CÓDIGO]\n\nEnvio o boleto por qual meio?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 39,
+                group: "Pausas e Retomadas",
+                content: "Fique à vontade! Vou aguardar seu retorno. 😊\nQuando puder continuar, é só me chamar aqui mesmo!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 40,
+                group: "Pausas e Retomadas",
+                content: "Sem problemas! Entendo perfeitamente. ⏸️\nNosso chat ficará ativo. Quando retornar, continuamos de onde paramos!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 41,
+                group: "Encerramentos",
+                content: "Foi um prazer atendê-lo(a)! 😊\n\nSeu protocolo de atendimento: [PROTOCOLO]\n\nQualquer necessidade, estamos sempre à disposição!\nTenha um excelente dia! ☀️",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 42,
+                group: "Encerramentos",
+                content: "Fico feliz em ter ajudado! 🎉\n\nSe precisar de algo, pode me chamar a qualquer momento.\nAproveite sua conexão! 🚀",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 43,
+                group: "Relatos",
+                content: "[NOME] [DATA]\nCliente reportou: [PROBLEMA]\nAções realizadas: [AÇÕES]\nStatus: [RESOLVIDO/AGENDADO/ESCALADO]\nObservações: [OBS]",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 44,
+                group: "Relatos",
+                content: "Cliente: [NOME]\nProblema: Sem conexão - LOS ativo\nDiagnóstico: Perda de sinal óptico\nAção: Verificado cabo externo, identificado rompimento\nSolução: Agendada visita técnica para [DATA]\nProtocolo: [NÚMERO]",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 45,
+                group: "Relatos",
+                content: "Atendimento: [NOME] - [DATA/HORA]\nMotivo: Lentidão navegação e jogos\nAções: Atualizado firmware, otimizado canal Wi-Fi (auto→6), ajustado QoS\nTestes: Ping Google estável, velocidade dentro do contratado\nResultado: Cliente testou e aprovou ✅",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 46,
+                group: "Troubleshooting - Netflix/Streaming",
+                content: "Para melhorar seu streaming (Netflix, YouTube, etc):\n\n📺 Vou priorizar o tráfego de vídeo\n🎯 Ajustar QoS do equipamento\n📶 Otimizar rota de conexão\n\nEm alguns instantes deve melhorar bastante!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 47,
+                group: "Troubleshooting - Jogos",
+                content: "Vamos otimizar sua conexão para jogos! 🎮\n\n⚡ Reduzir latência (ping)\n🎯 Priorizar tráfego de jogos\n📊 Ajustar MTU\n🌐 Trocar DNS por um mais rápido\n\nQual jogo você mais joga?",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 48,
+                group: "Troubleshooting - Múltiplos Dispositivos",
+                content: "Quantos dispositivos estão conectados no Wi-Fi normalmente?\n\nPara otimizar sua rede com vários dispositivos:\n✅ Vou ajustar o balanceamento de banda\n✅ Configurar dual-band (2.4GHz e 5GHz)\n✅ Ativar controle de qualidade (QoS)",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 49,
+                group: "Proativo - Manutenção",
+                content: "Aproveitando que está tudo funcionando, que tal eu fazer uma manutenção preventiva?\n\n🔧 Atualizar firmware\n📶 Otimizar canais Wi-Fi\n🔍 Verificar qualidade do sinal\n⚡ Limpar cache do equipamento\n\nLeva apenas 2 minutos!",
+                favorite: false,
+                useCount: 0
+            },
+            {
+                id: 50,
+                group: "Proativo - Upgrade",
+                content: "Percebi que você está no plano de [X]MB. 📊\n\nTemos uma promoção especial de upgrade para [Y]MB por apenas R$[VALOR] a mais!\nInteresse em conhecer? 🚀",
+                favorite: false,
+                useCount: 0
+            }
+        ];
+
+        let groups = ["Todos", "Favoritas ⭐", "Saudações - Inicial", "Coleta de Dados", "Empatia", "Pausas e Retomadas", "Troubleshooting - Sinal", "Troubleshooting - Wi-Fi", "Troubleshooting - Velocidade", "Troubleshooting - Reiniciar", "Troubleshooting - Luzes", "Troubleshooting - Diagnóstico", "Troubleshooting - Cabo", "Troubleshooting - Netflix/Streaming", "Troubleshooting - Jogos", "Troubleshooting - Múltiplos Dispositivos", "Solicitações", "Orientações - Senha Wi-Fi", "Orientações - Nome Wi-Fi", "Orientações - Posicionamento", "Confirmações", "Agendamento - Técnico", "Escalação", "Financeiro - Fatura", "Financeiro - Boleto", "Encerramentos", "Relatos", "Proativo - Manutenção", "Proativo - Upgrade"];
+        let currentGroup = "Todos";
+        let editingNoteId = null;
+        let copyHistory = [];
+        let dailyStats = {
+            date: new Date().toDateString(),
+            copiedCount: 0
+        };
+
+        // Salvar no localStorage
+        function saveToStorage() {
+            localStorage.setItem('notes', JSON.stringify(notes));
+            localStorage.setItem('groups', JSON.stringify(groups));
+            localStorage.setItem('copyHistory', JSON.stringify(copyHistory));
+            localStorage.setItem('dailyStats', JSON.stringify(dailyStats));
+        }
+
+        // Carregar do localStorage
+        function loadFromStorage() {
+            const savedNotes = localStorage.getItem('notes');
+            const savedGroups = localStorage.getItem('groups');
+            const savedHistory = localStorage.getItem('copyHistory');
+            const savedStats = localStorage.getItem('dailyStats');
+            
+            if (savedNotes) notes = JSON.parse(savedNotes);
+            if (savedGroups) groups = JSON.parse(savedGroups);
+            if (savedHistory) copyHistory = JSON.parse(savedHistory);
+            if (savedStats) {
+                dailyStats = JSON.parse(savedStats);
+                // Reset contador se for um novo dia
+                if (dailyStats.date !== new Date().toDateString()) {
+                    dailyStats = {
+                        date: new Date().toDateString(),
+                        copiedCount: 0
+                    };
+                }
+            }
+        }
+
+        // Renderizar grupos
+        function renderGroups() {
+            const groupList = document.getElementById('groupList');
+            groupList.innerHTML = '';
+
+            groups.forEach(group => {
+                let count;
+                if (group === "Todos") {
+                    count = notes.length;
+                } else if (group === "Favoritas ⭐") {
+                    count = notes.filter(n => n.favorite).length;
+                } else {
+                    count = notes.filter(n => n.group === group).length;
+                }
+
+                const li = document.createElement('li');
+                li.className = `group-item ${group === currentGroup ? 'active' : ''}`;
+                li.innerHTML = `
+                    <span>${group}</span>
+                    <span class="count">${count}</span>
+                `;
+                li.onclick = () => selectGroup(group);
+                groupList.appendChild(li);
+            });
+
+            updateGroupSelect();
+            updateStats();
+        }
+
+        // Selecionar grupo
+        function selectGroup(group) {
+            currentGroup = group;
+            renderGroups();
+            renderNotes();
+        }
+
+        // Renderizar notas
+        function renderNotes() {
+            const notesGrid = document.getElementById('notesGrid');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            let filteredNotes;
+            if (currentGroup === "Todos") {
+                filteredNotes = notes;
+            } else if (currentGroup === "Favoritas ⭐") {
+                filteredNotes = notes.filter(n => n.favorite);
+            } else {
+                filteredNotes = notes.filter(n => n.group === currentGroup);
+            }
+
+            if (searchTerm) {
+                filteredNotes = filteredNotes.filter(n => 
+                    n.content.toLowerCase().includes(searchTerm) ||
+                    n.group.toLowerCase().includes(searchTerm)
+                );
+            }
+
+            // Ordenar: favoritas primeiro, depois por useCount
+            filteredNotes.sort((a, b) => {
+                if (a.favorite && !b.favorite) return -1;
+                if (!a.favorite && b.favorite) return 1;
+                return (b.useCount || 0) - (a.useCount || 0);
+            });
+
+            if (filteredNotes.length === 0) {
+                notesGrid.innerHTML = `
+                    <div class="empty-state">
+                        <h3>📭 Nenhuma nota encontrada</h3>
+                        <p>Adicione uma nova nota para começar!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            notesGrid.innerHTML = filteredNotes.map(note => {
+                const isHot = (note.useCount || 0) >= 5;
+                return `
+                <div class="note-card ${note.favorite ? 'favorite' : ''}">
+                    <div class="note-header">
+                        <span class="note-group-tag">${note.group}${isHot ? '<span class="badge badge-hot">HOT</span>' : ''}</span>
+                        <div class="note-actions">
+                            <button class="note-btn favorite-btn ${note.favorite ? 'active' : ''}" onclick="toggleFavorite(${note.id})" title="Favoritar">⭐</button>
+                            <button class="note-btn copy-btn" onclick="copyNote(${note.id})" title="Copiar">📋</button>
+                            <button class="note-btn edit-btn" onclick="editNote(${note.id})" title="Editar">✏️</button>
+                            <button class="note-btn delete-btn" onclick="deleteNote(${note.id})" title="Excluir">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="note-content">${escapeHtml(note.content)}</div>
+                </div>
+            `}).join('');
+        }
+
+        // Escapar HTML
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Copiar nota
+        function copyNote(id) {
+            const note = notes.find(n => n.id === id);
+            navigator.clipboard.writeText(note.content);
+            
+            // Incrementar contador de uso
+            note.useCount = (note.useCount || 0) + 1;
+            
+            // Adicionar ao histórico
+            copyHistory.unshift({
+                noteId: id,
+                content: note.content,
+                group: note.group,
+                timestamp: new Date().toLocaleString('pt-BR')
+            });
+            
+            // Manter apenas os últimos 20 itens
+            if (copyHistory.length > 20) {
+                copyHistory = copyHistory.slice(0, 20);
+            }
+            
+            // Atualizar contador diário
+            dailyStats.copiedCount++;
+            
+            saveToStorage();
+            updateStats();
+            renderHistory();
+            renderNotes();
+            
+            showToast('Nota copiada! ✅');
+        }
+
+        // Toggle favorito
+        function toggleFavorite(id) {
+            const note = notes.find(n => n.id === id);
+            note.favorite = !note.favorite;
+            saveToStorage();
+            renderGroups();
+            renderNotes();
+            showToast(note.favorite ? 'Adicionada aos favoritos! ⭐' : 'Removida dos favoritos');
+        }
+
+        // Atualizar estatísticas
+        function updateStats() {
+            document.getElementById('totalNotes').textContent = notes.length;
+            document.getElementById('favoriteCount').textContent = notes.filter(n => n.favorite).length;
+            document.getElementById('copiedToday').textContent = dailyStats.copiedCount;
+            
+            // Encontrar nota mais usada
+            const mostUsedNote = notes.reduce((prev, current) => {
+                return ((current.useCount || 0) > (prev.useCount || 0)) ? current : prev;
+            }, notes[0]);
+            
+            if (mostUsedNote && mostUsedNote.useCount > 0) {
+                const preview = mostUsedNote.content.substring(0, 30) + '...';
+                document.getElementById('mostUsed').textContent = `${preview} (${mostUsedNote.useCount}x)`;
+            } else {
+                document.getElementById('mostUsed').textContent = '-';
+            }
+        }
+
+        // Renderizar histórico
+        function renderHistory() {
+            const historyContent = document.getElementById('historyContent');
+            
+            if (copyHistory.length === 0) {
+                historyContent.innerHTML = '<p style="text-align: center; color: #6c757d;">Nenhuma nota copiada ainda</p>';
+                return;
+            }
+            
+            historyContent.innerHTML = copyHistory.map(item => `
+                <div class="history-item" onclick="recopyFromHistory(${item.noteId})">
+                    <small>${item.timestamp} • ${item.group}</small>
+                    <div class="history-item-content">${escapeHtml(item.content)}</div>
+                </div>
+            `).join('');
+        }
+
+        // Recopiar do histórico
+        function recopyFromHistory(noteId) {
+            copyNote(noteId);
+        }
+
+        // Toggle painel de histórico
+        function toggleHistory() {
+            const panel = document.getElementById('historyPanel');
+            panel.classList.toggle('active');
+        }
+
+        // Editar nota
+        function editNote(id) {
+            editingNoteId = id;
+            const note = notes.find(n => n.id === id);
+            
+            document.getElementById('modalTitle').textContent = 'Editar Nota';
+            document.getElementById('noteGroup').value = note.group;
+            document.getElementById('noteContent').value = note.content;
+            
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        // Deletar nota
+        function deleteNote(id) {
+            if (confirm('Tem certeza que deseja excluir esta nota?')) {
+                notes = notes.filter(n => n.id !== id);
+                saveToStorage();
+                renderGroups();
+                renderNotes();
+                showToast('Nota excluída! 🗑️');
+            }
+        }
+
+        // Abrir modal nova nota
+        function openAddNoteModal() {
+            editingNoteId = null;
+            document.getElementById('modalTitle').textContent = 'Nova Nota';
+            document.getElementById('noteForm').reset();
+            document.getElementById('noteModal').classList.add('active');
+        }
+
+        // Abrir modal novo grupo
+        function openAddGroupModal() {
+            document.getElementById('groupForm').reset();
+            document.getElementById('groupModal').classList.add('active');
+        }
+
+        // Fechar modal
+        function closeModal() {
+            document.getElementById('noteModal').classList.remove('active');
+            document.getElementById('groupModal').classList.remove('active');
+            editingNoteId = null;
+        }
+
+        // Atualizar select de grupos
+        function updateGroupSelect() {
+            const select = document.getElementById('noteGroup');
+            select.innerHTML = '<option value="">Selecione um grupo</option>';
+            
+            groups.filter(g => g !== "Todos").forEach(group => {
+                const option = document.createElement('option');
+                option.value = group;
+                option.textContent = group;
+                select.appendChild(option);
+            });
+        }
+
+        // Mostrar toast
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('active');
+            setTimeout(() => toast.classList.remove('active'), 3000);
+        }
+
+        // Form handlers
+        document.getElementById('noteForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const group = document.getElementById('noteGroup').value;
+            const content = document.getElementById('noteContent').value;
+
+            if (editingNoteId) {
+                const note = notes.find(n => n.id === editingNoteId);
+                note.group = group;
+                note.content = content;
+                showToast('Nota atualizada! ✅');
+            } else {
+                const newNote = {
+                    id: Date.now(),
+                    group,
+                    content
+                };
+                notes.push(newNote);
+                showToast('Nota adicionada! ✅');
+            }
+
+            saveToStorage();
+            closeModal();
+            renderGroups();
+            renderNotes();
+        });
+
+        document.getElementById('groupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const groupName = document.getElementById('groupName').value.trim();
+            
+            if (groups.includes(groupName)) {
+                alert('Este grupo já existe!');
+                return;
+            }
+
+            groups.push(groupName);
+            saveToStorage();
+            closeModal();
+            renderGroups();
+            showToast('Grupo criado! 📁');
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderNotes);
+
+        // Fechar modal ao clicar fora
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+        });
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + N: Nova nota
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                openAddNoteModal();
+            }
+            
+            // Ctrl/Cmd + F: Focar na busca
+            if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('searchInput').focus();
+            }
+            
+            // Ctrl/Cmd + H: Toggle histórico
+            if ((e.ctrlKey || e.metaKey) && e.key === 'h') {
+                e.preventDefault();
+                toggleHistory();
+            }
+            
+            // ESC: Fechar modal ou histórico
+            if (e.key === 'Escape') {
+                closeModal();
+                document.getElementById('historyPanel').classList.remove('active');
+            }
+        });
+
+        // Inicializar
+        loadFromStorage();
+        renderGroups();
+        renderNotes();
+        renderHistory();
+        updateStats();
+    </script>
+</body>
+</html>
